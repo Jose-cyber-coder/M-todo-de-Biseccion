@@ -1,0 +1,2894 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Método de Bisección</title>
+
+    <!-- Math.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/14.0.1/math.js"></script>
+
+
+    <style>
+
+        /* =================================
+           CONFIGURACIÓN GENERAL
+        ================================= */
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+
+        body {
+
+            font-family:
+                "Segoe UI",
+                Arial,
+                sans-serif;
+
+            min-height: 100vh;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    #f5f0ff,
+                    #eee7ff
+                );
+
+            color: #30263d;
+
+            padding: 30px 15px;
+
+        }
+
+
+        .contenedor {
+
+            width: 100%;
+
+            max-width: 1250px;
+
+            margin: auto;
+
+        }
+
+
+        /* =================================
+           ENCABEZADO
+        ================================= */
+
+        .encabezado {
+
+            background:
+                linear-gradient(
+                    135deg,
+                    #6d28d9,
+                    #8b5cf6
+                );
+
+            color: white;
+
+            padding: 32px;
+
+            border-radius:
+                22px 22px 0 0;
+
+            text-align: center;
+
+            box-shadow:
+                0 12px 30px
+                rgba(109, 40, 217, 0.25);
+
+        }
+
+
+        .encabezado h1 {
+
+            font-size: 36px;
+
+            margin-bottom: 8px;
+
+        }
+
+
+        .encabezado p {
+
+            font-size: 15px;
+
+            opacity: 0.92;
+
+        }
+
+
+        .autor {
+
+            margin-top: 18px;
+
+            padding-top: 15px;
+
+            border-top:
+                1px solid
+                rgba(255,255,255,0.25);
+
+        }
+
+
+        .autor strong {
+
+            display: block;
+
+            font-size: 17px;
+
+        }
+
+
+        .autor span {
+
+            font-size: 13px;
+
+            opacity: 0.9;
+
+        }
+
+
+        /* =================================
+           CONTENIDO
+        ================================= */
+
+        .contenido {
+
+            background: white;
+
+            padding: 30px;
+
+            border-radius:
+                0 0 22px 22px;
+
+            box-shadow:
+                0 15px 40px
+                rgba(0,0,0,0.08);
+
+        }
+
+
+        /* =================================
+           TARJETAS
+        ================================= */
+
+        .tarjeta {
+
+            background: #faf8ff;
+
+            border:
+                1px solid #e6ddff;
+
+            border-radius: 16px;
+
+            padding: 23px;
+
+            margin-bottom: 20px;
+
+        }
+
+
+        .titulo-tarjeta {
+
+            font-size: 18px;
+
+            font-weight: bold;
+
+            color: #5b21b6;
+
+            margin-bottom: 15px;
+
+        }
+
+
+        /* =================================
+           FUNCIÓN
+        ================================= */
+
+        .funcion-input {
+
+            position: relative;
+
+            display: flex;
+
+            align-items: center;
+
+            width: 100%;
+
+        }
+
+
+        .funcion-input span {
+
+            position: absolute;
+
+            left: 18px;
+
+            top: 50%;
+
+            transform:
+                translateY(-50%);
+
+            font-weight: bold;
+
+            color: #6d28d9;
+
+            font-size: 18px;
+
+            z-index: 2;
+
+            pointer-events: none;
+
+            white-space: nowrap;
+
+        }
+
+
+        .funcion-input input {
+
+            width: 100%;
+
+            height: 58px;
+
+            padding:
+                13px
+                18px
+                13px
+                70px;
+
+            border:
+                2px solid #ddd3f8;
+
+            border-radius: 12px;
+
+            font-size: 16px;
+
+            outline: none;
+
+            background: white;
+
+            color: #30263d;
+
+            transition: 0.25s;
+
+        }
+
+
+        .funcion-input input:focus {
+
+            border-color:
+                #8b5cf6;
+
+            box-shadow:
+                0 0 0 4px
+                rgba(139,92,246,0.12);
+
+        }
+
+
+        .funcion-input input::placeholder {
+
+            color: #766b85;
+
+            opacity: 1;
+
+        }
+
+
+        /* =================================
+           AYUDA
+        ================================= */
+
+        .ayuda-funcion {
+
+            margin-top: 12px;
+
+            font-size: 12px;
+
+            line-height: 1.8;
+
+            color: #766b85;
+
+            text-align: center;
+
+        }
+
+
+        .ayuda-funcion strong {
+
+            color: #6d28d9;
+
+        }
+
+
+        /* =================================
+           DATOS
+        ================================= */
+
+        .datos {
+
+            display: grid;
+
+            grid-template-columns:
+                repeat(4, 1fr);
+
+            gap: 18px;
+
+        }
+
+
+        .campo label {
+
+            display: block;
+
+            font-size: 14px;
+
+            font-weight: 600;
+
+            margin-bottom: 7px;
+
+            color: #574a66;
+
+        }
+
+
+        .campo input {
+
+            width: 100%;
+
+            padding: 13px 14px;
+
+            border:
+                2px solid #ddd3f8;
+
+            border-radius: 10px;
+
+            font-size: 16px;
+
+            outline: none;
+
+            background: white;
+
+            color: #30263d;
+
+            transition: 0.25s;
+
+        }
+
+
+        .campo input:focus {
+
+            border-color:
+                #8b5cf6;
+
+            box-shadow:
+                0 0 0 4px
+                rgba(139,92,246,0.12);
+
+        }
+
+
+        /* =================================
+           BOTONES
+        ================================= */
+
+        .botones {
+
+            display: grid;
+
+            grid-template-columns:
+                1fr 1fr;
+
+            gap: 14px;
+
+            margin-top: 20px;
+
+        }
+
+
+        .boton {
+
+            width: 100%;
+
+            border: none;
+
+            border-radius: 12px;
+
+            padding: 16px;
+
+            font-size: 17px;
+
+            font-weight: bold;
+
+            color: white;
+
+            cursor: pointer;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    #6d28d9,
+                    #8b5cf6
+                );
+
+            transition: 0.25s;
+
+            box-shadow:
+                0 8px 20px
+                rgba(109,40,217,0.25);
+
+        }
+
+
+        .boton:hover {
+
+            transform:
+                translateY(-2px);
+
+            box-shadow:
+                0 12px 25px
+                rgba(109,40,217,0.35);
+
+        }
+
+
+        .boton:active {
+
+            transform:
+                translateY(0);
+
+        }
+
+
+        .boton-limpiar {
+
+            width: 100%;
+
+            border: none;
+
+            border-radius: 12px;
+
+            padding: 16px;
+
+            font-size: 17px;
+
+            font-weight: bold;
+
+            color: #5b21b6;
+
+            cursor: pointer;
+
+            background: #ede9fe;
+
+            border:
+                2px solid #d8c8ff;
+
+            transition: 0.25s;
+
+        }
+
+
+        .boton-limpiar:hover {
+
+            transform:
+                translateY(-2px);
+
+            background: #e5dcff;
+
+        }
+
+
+        /* =================================
+           RESULTADO
+        ================================= */
+
+        #resultado {
+
+            margin-top: 25px;
+
+        }
+
+
+        .resultado-card {
+
+            background:
+                linear-gradient(
+                    135deg,
+                    #f5f0ff,
+                    #ede9fe
+                );
+
+            border:
+                1px solid #d8c8ff;
+
+            border-radius: 16px;
+
+            padding: 30px;
+
+            text-align: center;
+
+            margin-bottom: 20px;
+
+        }
+
+
+        .resultado-card .titulo {
+
+            color: #6d28d9;
+
+            font-size: 14px;
+
+            font-weight: bold;
+
+            letter-spacing: 1px;
+
+            margin-bottom: 8px;
+
+        }
+
+
+        .raiz {
+
+            color: #5b21b6;
+
+            font-size: 38px;
+
+            font-weight: bold;
+
+        }
+
+
+        /* =================================
+           INFORMACIÓN
+        ================================= */
+
+        .info-grid {
+
+            display: grid;
+
+            grid-template-columns:
+                repeat(4, 1fr);
+
+            gap: 12px;
+
+            margin-bottom: 20px;
+
+        }
+
+
+        .info-item {
+
+            background: #faf8ff;
+
+            border:
+                1px solid #e5dcf7;
+
+            border-radius: 12px;
+
+            padding: 16px;
+
+            text-align: center;
+
+        }
+
+
+        .info-item span {
+
+            display: block;
+
+            font-size: 12px;
+
+            color: #766b85;
+
+            margin-bottom: 6px;
+
+        }
+
+
+        .info-item strong {
+
+            font-size: 16px;
+
+            color: #54208f;
+
+        }
+
+
+        /* =================================
+           ESTADO
+        ================================= */
+
+        .estado {
+
+            background: #f5f0ff;
+
+            border:
+                1px solid #d9c9ff;
+
+            color: #4c2875;
+
+            padding: 18px;
+
+            border-radius: 12px;
+
+            margin-bottom: 20px;
+
+            line-height: 1.7;
+
+        }
+
+
+        /* =================================
+           TABLA
+        ================================= */
+
+        .tabla-titulo {
+
+            font-size: 20px;
+
+            font-weight: bold;
+
+            color: #5b21b6;
+
+            margin:
+                25px 0 12px;
+
+        }
+
+
+        .tabla-descripcion {
+
+            font-size: 13px;
+
+            color: #766b85;
+
+            margin-bottom: 12px;
+
+        }
+
+
+        .tabla-contenedor {
+
+            width: 100%;
+
+            max-height: 650px;
+
+            overflow: auto;
+
+            border:
+                1px solid #dcd1f3;
+
+            border-radius: 14px;
+
+            box-shadow:
+                0 4px 15px
+                rgba(91,33,182,0.08);
+
+        }
+
+
+        table {
+
+            width: 100%;
+
+            min-width: 1200px;
+
+            border-collapse:
+                separate;
+
+            border-spacing: 0;
+
+            background: white;
+
+        }
+
+
+        /* CABECERA */
+
+        th {
+
+            position: sticky;
+
+            top: 0;
+
+            z-index: 3;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    #6d28d9,
+                    #7c3aed
+                );
+
+            color: white;
+
+            padding:
+                14px 12px;
+
+            font-size: 13px;
+
+            white-space: nowrap;
+
+            border-bottom:
+                2px solid #5b21b6;
+
+        }
+
+
+        td {
+
+            padding:
+                11px 12px;
+
+            text-align: center;
+
+            font-size: 13px;
+
+            border-bottom:
+                1px solid #eee8f8;
+
+            white-space: nowrap;
+
+        }
+
+
+        tbody tr:nth-child(even) {
+
+            background: #fbfaff;
+
+        }
+
+
+        tbody tr:hover {
+
+            background: #f3efff;
+
+        }
+
+
+        /* =================================
+           VALORES POSITIVOS Y NEGATIVOS
+        ================================= */
+
+        .positivo {
+
+            color: #15803d;
+
+            font-weight: bold;
+
+        }
+
+
+        .negativo {
+
+            color: #dc2626;
+
+            font-weight: bold;
+
+        }
+
+
+        .cero {
+
+            color: #7c3aed;
+
+            font-weight: bold;
+
+        }
+
+
+        /* =================================
+           COLUMNA C
+        ================================= */
+
+        .valor-c {
+
+            color: #5b21b6;
+
+            font-weight: bold;
+
+        }
+
+
+        /* =================================
+           FILA DE PRECISIÓN
+        ================================= */
+
+        .fila-precision {
+
+            background:
+                #fffbea !important;
+
+            box-shadow:
+                inset 4px 0 0 #eab308;
+
+        }
+
+
+        .precision-badge {
+
+            display: inline-block;
+
+            margin-top: 4px;
+
+            padding:
+                3px 7px;
+
+            border-radius: 5px;
+
+            background: #eab308;
+
+            color: white;
+
+            font-size: 9px;
+
+            font-weight: bold;
+
+        }
+
+
+        /* =================================
+           FILA FINAL
+        ================================= */
+
+        .fila-final {
+
+            background:
+                #f3e8ff !important;
+
+            box-shadow:
+                inset 4px 0 0 #7c3aed;
+
+            font-weight: bold;
+
+        }
+
+
+        .final-badge {
+
+            display: inline-block;
+
+            margin-top: 4px;
+
+            padding:
+                3px 7px;
+
+            border-radius: 5px;
+
+            background: #7c3aed;
+
+            color: white;
+
+            font-size: 9px;
+
+            font-weight: bold;
+
+        }
+
+
+        /* =================================
+           DECISIÓN
+        ================================= */
+
+        .decision {
+
+            text-align: left;
+
+            min-width: 280px;
+
+            white-space: normal;
+
+            line-height: 1.5;
+
+        }
+
+
+        .intervalo {
+
+            display: inline-block;
+
+            margin-top: 4px;
+
+            padding:
+                4px 8px;
+
+            background: #ede9fe;
+
+            color: #5b21b6;
+
+            border-radius: 6px;
+
+            font-weight: bold;
+
+        }
+
+
+        /* =================================
+           ERROR
+        ================================= */
+
+        .error {
+
+            background: #fef2f2;
+
+            border:
+                1px solid #fecaca;
+
+            color: #b91c1c;
+
+            padding: 18px;
+
+            border-radius: 12px;
+
+            font-weight: 600;
+
+            margin-top: 15px;
+
+        }
+
+
+        /* =================================
+           LEYENDA
+        ================================= */
+
+        .leyenda {
+
+            margin-top: 18px;
+
+            background: #faf8ff;
+
+            border:
+                1px solid #e4daf8;
+
+            border-radius: 12px;
+
+            padding: 18px;
+
+            font-size: 13px;
+
+            color: #655b70;
+
+            line-height: 1.8;
+
+        }
+
+
+        .leyenda strong {
+
+            color: #5b21b6;
+
+        }
+
+
+        /* =================================
+           RESPONSIVE
+        ================================= */
+
+        @media (max-width: 900px) {
+
+            .datos {
+
+                grid-template-columns:
+                    repeat(2, 1fr);
+
+            }
+
+
+            .info-grid {
+
+                grid-template-columns:
+                    repeat(2, 1fr);
+
+            }
+
+        }
+
+
+        @media (max-width: 550px) {
+
+            body {
+
+                padding: 10px;
+
+            }
+
+
+            .encabezado {
+
+                padding:
+                    28px 15px;
+
+            }
+
+
+            .encabezado h1 {
+
+                font-size: 28px;
+
+            }
+
+
+            .contenido {
+
+                padding: 18px;
+
+            }
+
+
+            .datos {
+
+                grid-template-columns:
+                    1fr;
+
+            }
+
+
+            .info-grid {
+
+                grid-template-columns:
+                    1fr;
+
+            }
+
+
+            .raiz {
+
+                font-size: 28px;
+
+            }
+
+
+            .botones {
+
+                grid-template-columns:
+                    1fr;
+
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<div class="contenedor">
+
+
+    <!-- =================================
+         ENCABEZADO
+    ================================= -->
+
+    <div class="encabezado">
+
+        <h1>
+            Método de Bisección
+        </h1>
+
+        <p>
+            Calculadora numérica para encontrar raíces de funciones
+        </p>
+
+
+        <div class="autor">
+
+            <strong>
+                José Ángel Gómez Alarcón
+            </strong>
+
+            <span>
+                Ingeniería en Informática
+            </span>
+
+        </div>
+
+    </div>
+
+
+
+    <div class="contenido">
+
+
+        <!-- =================================
+             FUNCIÓN
+        ================================= -->
+
+        <div class="tarjeta">
+
+
+            <div class="titulo-tarjeta">
+
+                Función f(x)
+
+            </div>
+
+
+
+            <div class="funcion-input">
+
+                <span>
+                    f(x) =
+                </span>
+
+
+                <input
+                    type="text"
+                    id="funcion"
+                    value="x^3 - 8*x^2 + 10*x + 12"
+                    placeholder="Ejemplo: x^3 - x - 2"
+                >
+
+            </div>
+
+
+
+            <div class="ayuda-funcion">
+
+                <strong>
+                    Escritura de funciones:
+                </strong>
+
+                usa
+                <strong>x</strong>
+                como variable.
+
+                &nbsp;•&nbsp;
+
+                Potencias:
+                <strong>x^2</strong>
+
+                &nbsp;•&nbsp;
+
+                Raíz:
+                <strong>sqrt(x)</strong>
+
+                &nbsp;•&nbsp;
+
+                Seno:
+                <strong>sin(x)</strong>
+                /
+                <strong>sen(x)</strong>
+
+                &nbsp;•&nbsp;
+
+                Coseno:
+                <strong>cos(x)</strong>
+
+                &nbsp;•&nbsp;
+
+                Tangente:
+                <strong>tan(x)</strong>
+
+                &nbsp;•&nbsp;
+
+                Logaritmo:
+                <strong>log(x)</strong>
+
+                &nbsp;•&nbsp;
+
+                Exponencial:
+                <strong>exp(x)</strong>
+
+                <br>
+
+                Ejemplo:
+
+                <strong>
+                    x^2 - 3*x + 1
+                </strong>
+
+                &nbsp; o &nbsp;
+
+                <strong>
+                    sin(x) - x/2
+                </strong>
+
+            </div>
+
+
+        </div>
+
+
+
+        <!-- =================================
+             DATOS
+        ================================= -->
+
+        <div class="tarjeta">
+
+
+            <div class="titulo-tarjeta">
+
+                Parámetros del método
+
+            </div>
+
+
+
+            <div class="datos">
+
+
+                <div class="campo">
+
+                    <label for="a">
+                        Valor inicial de a
+                    </label>
+
+
+                    <input
+                        type="number"
+                        id="a"
+                        value="2"
+                        step="any"
+                    >
+
+                </div>
+
+
+
+                <div class="campo">
+
+                    <label for="b">
+                        Valor inicial de b
+                    </label>
+
+
+                    <input
+                        type="number"
+                        id="b"
+                        value="3"
+                        step="any"
+                    >
+
+                </div>
+
+
+
+                <div class="campo">
+
+                    <label for="iteraciones">
+                        Iteraciones
+                    </label>
+
+
+                    <input
+                        type="number"
+                        id="iteraciones"
+                        value="20"
+                        min="1"
+                        step="1"
+                    >
+
+                </div>
+
+
+
+                <div class="campo">
+
+                    <label for="decimales">
+                        Decimales
+                    </label>
+
+
+                    <input
+                        type="number"
+                        id="decimales"
+                        value="5"
+                        min="0"
+                        max="15"
+                        step="1"
+                    >
+
+                </div>
+
+
+            </div>
+
+
+        </div>
+
+
+
+        <!-- =================================
+             BOTONES
+        ================================= -->
+
+        <div class="botones">
+
+
+            <button
+                class="boton"
+                onclick="biseccion()"
+            >
+
+                CALCULAR RAÍZ
+
+            </button>
+
+
+
+            <button
+                class="boton-limpiar"
+                onclick="limpiar()"
+            >
+
+                LIMPIAR
+
+            </button>
+
+
+        </div>
+
+
+
+        <div id="resultado"></div>
+
+
+    </div>
+
+
+</div>
+
+
+
+<script>
+
+
+/* =========================================
+   MÉTODO DE BISECCIÓN
+========================================= */
+
+function biseccion() {
+
+
+    /* =================================
+       OBTENER DATOS
+    ================================= */
+
+    let expresion =
+        document
+        .getElementById("funcion")
+        .value
+        .trim();
+
+
+    let aInicial =
+        parseFloat(
+            document
+            .getElementById("a")
+            .value
+        );
+
+
+    let bInicial =
+        parseFloat(
+            document
+            .getElementById("b")
+            .value
+        );
+
+
+    let numeroIteraciones =
+        parseInt(
+            document
+            .getElementById("iteraciones")
+            .value
+        );
+
+
+    let decimales =
+        parseInt(
+            document
+            .getElementById("decimales")
+            .value
+        );
+
+
+    let resultado =
+        document
+        .getElementById("resultado");
+
+
+
+    /* =================================
+       VALIDAR FUNCIÓN
+    ================================= */
+
+    if (expresion === "") {
+
+        resultado.innerHTML = `
+
+            <div class="error">
+
+                Escribe una función.
+
+            </div>
+
+        `;
+
+        return;
+
+    }
+
+
+
+    /* =================================
+       VALIDAR a y b
+    ================================= */
+
+    if (
+        isNaN(aInicial) ||
+        isNaN(bInicial)
+    ) {
+
+        resultado.innerHTML = `
+
+            <div class="error">
+
+                Introduce valores válidos
+                para a y b.
+
+            </div>
+
+        `;
+
+        return;
+
+    }
+
+
+
+    if (aInicial >= bInicial) {
+
+        resultado.innerHTML = `
+
+            <div class="error">
+
+                El valor de a debe ser menor que b.
+
+            </div>
+
+        `;
+
+        return;
+
+    }
+
+
+
+    /* =================================
+       VALIDAR ITERACIONES
+    ================================= */
+
+    if (
+        isNaN(numeroIteraciones) ||
+        numeroIteraciones < 1
+    ) {
+
+        resultado.innerHTML = `
+
+            <div class="error">
+
+                Las iteraciones deben ser mayores que 0.
+
+            </div>
+
+        `;
+
+        return;
+
+    }
+
+
+
+    /* =================================
+       VALIDAR DECIMALES
+    ================================= */
+
+    if (
+        isNaN(decimales) ||
+        decimales < 0 ||
+        decimales > 15
+    ) {
+
+        resultado.innerHTML = `
+
+            <div class="error">
+
+                Los decimales deben estar
+                entre 0 y 15.
+
+            </div>
+
+        `;
+
+        return;
+
+    }
+
+
+
+    /* =================================
+       PERMITIR "SEN"
+    ================================= */
+
+    expresion =
+        expresion.replace(
+            /\bsen\s*\(/gi,
+            "sin("
+        );
+
+
+
+    /* =================================
+       COMPILAR FUNCIÓN
+    ================================= */
+
+    let funcion;
+
+
+    try {
+
+        funcion =
+            math.compile(expresion);
+
+    }
+
+    catch (error) {
+
+        resultado.innerHTML = `
+
+            <div class="error">
+
+                La función no tiene
+                un formato válido.
+
+            </div>
+
+        `;
+
+        return;
+
+    }
+
+
+
+    /* =================================
+       FUNCIÓN f(x)
+    ================================= */
+
+    function f(x) {
+
+        return funcion.evaluate({
+
+            x: x
+
+        });
+
+    }
+
+
+
+    /* =================================
+       VALORES INICIALES
+    ================================= */
+
+    let a =
+        aInicial;
+
+
+    let b =
+        bInicial;
+
+
+    let fa;
+
+    let fb;
+
+
+
+    try {
+
+        fa = f(a);
+
+        fb = f(b);
+
+    }
+
+    catch (error) {
+
+        resultado.innerHTML = `
+
+            <div class="error">
+
+                No se pudo evaluar la función.
+
+            </div>
+
+        `;
+
+        return;
+
+    }
+
+
+
+    /* =================================
+       VALIDAR RESULTADOS
+    ================================= */
+
+    if (
+        !isFinite(fa) ||
+        !isFinite(fb)
+    ) {
+
+        resultado.innerHTML = `
+
+            <div class="error">
+
+                La función no puede evaluarse
+                en alguno de los extremos.
+
+            </div>
+
+        `;
+
+        return;
+
+    }
+
+
+
+    /* =================================
+       RAÍZ EXACTA EN a
+    ================================= */
+
+    if (fa === 0) {
+
+        mostrarResultadoDirecto(
+            a,
+            aInicial,
+            bInicial,
+            numeroIteraciones,
+            decimales
+        );
+
+        return;
+
+    }
+
+
+
+    /* =================================
+       RAÍZ EXACTA EN b
+    ================================= */
+
+    if (fb === 0) {
+
+        mostrarResultadoDirecto(
+            b,
+            aInicial,
+            bInicial,
+            numeroIteraciones,
+            decimales
+        );
+
+        return;
+
+    }
+
+
+
+    /* =================================
+       CAMBIO DE SIGNO
+    ================================= */
+
+    if (fa * fb > 0) {
+
+        resultado.innerHTML = `
+
+            <div class="error">
+
+                No existe cambio de signo
+                entre los extremos.
+
+                <br><br>
+
+                f(a) =
+                ${fa.toFixed(decimales + 3)}
+
+                <br>
+
+                f(b) =
+                ${fb.toFixed(decimales + 3)}
+
+                <br><br>
+
+                Para aplicar bisección debe cumplirse:
+
+                <strong>
+                    f(a) × f(b) &lt; 0
+                </strong>
+
+            </div>
+
+        `;
+
+        return;
+
+    }
+
+
+
+    /* =================================
+       ERROR OBJETIVO
+    ================================= */
+
+    let errorObjetivo =
+        0.5 *
+        Math.pow(
+            10,
+            -decimales
+        );
+
+
+
+    /* =================================
+       CREAR TABLA
+    ================================= */
+
+    let tabla = `
+
+        <div class="tabla-titulo">
+
+            Proceso de bisección
+
+        </div>
+
+
+        <div class="tabla-descripcion">
+
+            Cada fila muestra cómo se reduce
+            el intervalo hasta aproximarse a la raíz.
+
+        </div>
+
+
+        <div class="tabla-contenedor">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+
+                        <th>
+                            Iteración
+                        </th>
+
+                        <th>
+                            a
+                        </th>
+
+                        <th>
+                            f(a)
+                        </th>
+
+                        <th>
+                            b
+                        </th>
+
+                        <th>
+                            f(b)
+                        </th>
+
+                        <th>
+                            c
+                        </th>
+
+                        <th>
+                            f(c)
+                        </th>
+
+                        <th>
+                            Error
+                        </th>
+
+                        <th>
+                            Relación de signos
+                        </th>
+
+                        <th>
+                            Intervalo conservado
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+    `;
+
+
+
+    /* =================================
+       VARIABLES
+    ================================= */
+
+    let c = 0;
+
+    let fc = 0;
+
+    let error = 0;
+
+    let iteracionesRealizadas = 0;
+
+    let iteracionPrecision = null;
+
+
+
+    /* =================================
+       CICLO DE BISECCIÓN
+    ================================= */
+
+    for (
+        let i = 1;
+        i <= numeroIteraciones;
+        i++
+    ) {
+
+
+        iteracionesRealizadas = i;
+
+
+
+        /* =================================
+           CALCULAR PUNTO MEDIO
+        ================================= */
+
+        c =
+            (a + b) / 2;
+
+
+
+        /* =================================
+           EVALUAR f(c)
+        ================================= */
+
+        try {
+
+            fc = f(c);
+
+        }
+
+        catch (errorFuncion) {
+
+            resultado.innerHTML = `
+
+                <div class="error">
+
+                    No se pudo evaluar f(c).
+
+                </div>
+
+            `;
+
+            return;
+
+        }
+
+
+
+        if (!isFinite(fc)) {
+
+            resultado.innerHTML = `
+
+                <div class="error">
+
+                    f(c) no produce
+                    un valor válido.
+
+                </div>
+
+            `;
+
+            return;
+
+        }
+
+
+
+        /* =================================
+           CALCULAR ERROR
+        ================================= */
+
+        error =
+            Math.abs(b - a) / 2;
+
+
+
+        /* =================================
+           SIGNO DE f(a)
+        ================================= */
+
+        let signoA =
+            fa > 0
+                ? "+"
+                : "-";
+
+
+
+        /* =================================
+           SIGNO DE f(c)
+        ================================= */
+
+        let signoC;
+
+
+        if (fc > 0) {
+
+            signoC = "+";
+
+        }
+
+        else if (fc < 0) {
+
+            signoC = "-";
+
+        }
+
+        else {
+
+            signoC = "0";
+
+        }
+
+
+
+        /* =================================
+           CLASE DE f(a)
+        ================================= */
+
+        let claseA =
+            fa > 0
+                ? "positivo"
+                : "negativo";
+
+
+
+        /* =================================
+           CLASE DE f(b)
+        ================================= */
+
+        let claseB =
+            fb > 0
+                ? "positivo"
+                : "negativo";
+
+
+
+        /* =================================
+           CLASE DE f(c)
+        ================================= */
+
+        let claseC;
+
+
+        if (fc > 0) {
+
+            claseC =
+                "positivo";
+
+        }
+
+        else if (fc < 0) {
+
+            claseC =
+                "negativo";
+
+        }
+
+        else {
+
+            claseC =
+                "cero";
+
+        }
+
+
+
+        /* =================================
+           PRECISIÓN
+        ================================= */
+
+        let alcanzaPrecision =
+            error <= errorObjetivo;
+
+
+
+        if (
+            alcanzaPrecision &&
+            iteracionPrecision === null
+        ) {
+
+            iteracionPrecision =
+                i;
+
+        }
+
+
+
+        /* =================================
+           DECISIÓN
+        ================================= */
+
+        let relacion;
+
+        let intervalo;
+
+        let decision;
+
+
+
+        if (fc === 0) {
+
+            relacion =
+                "f(c) = 0";
+
+            intervalo =
+                "c es la raíz";
+
+            decision =
+                "Se encontró la raíz exacta.";
+
+        }
+
+
+        else if (fa * fc < 0) {
+
+            relacion =
+                "f(a) y f(c) tienen signos diferentes";
+
+            intervalo =
+                "[a , c]";
+
+            decision =
+                "Se conserva [a,c] porque la raíz está dentro de ese intervalo.";
+
+        }
+
+
+        else {
+
+            relacion =
+                "f(a) y f(c) tienen el mismo signo";
+
+            intervalo =
+                "[c , b]";
+
+            decision =
+                "Se conserva [c,b] porque la raíz está dentro de ese intervalo.";
+
+        }
+
+
+
+        /* =================================
+           CLASE DE FILA
+        ================================= */
+
+        let claseFila = "";
+
+        let insignia = "";
+
+
+
+        if (
+            alcanzaPrecision &&
+            iteracionPrecision === i
+        ) {
+
+            claseFila =
+                "fila-precision";
+
+            insignia = `
+
+                <br>
+
+                <span class="precision-badge">
+
+                    PRECISIÓN ALCANZADA
+
+                </span>
+
+            `;
+
+        }
+
+
+
+        if (
+            i === numeroIteraciones
+        ) {
+
+            claseFila =
+                "fila-final";
+
+            insignia = `
+
+                <br>
+
+                <span class="final-badge">
+
+                    ÚLTIMA ITERACIÓN
+
+                </span>
+
+            `;
+
+        }
+
+
+
+        /* =================================
+           AGREGAR FILA
+        ================================= */
+
+        tabla += `
+
+            <tr class="${claseFila}">
+
+
+                <td>
+
+                    <strong>
+                        ${i}
+                    </strong>
+
+                    ${insignia}
+
+                </td>
+
+
+
+                <td>
+
+                    ${a.toFixed(decimales)}
+
+                </td>
+
+
+
+                <td class="${claseA}">
+
+                    ${fa.toFixed(decimales + 3)}
+
+                </td>
+
+
+
+                <td>
+
+                    ${b.toFixed(decimales)}
+
+                </td>
+
+
+
+                <td class="${claseB}">
+
+                    ${fb.toFixed(decimales + 3)}
+
+                </td>
+
+
+
+                <td class="valor-c">
+
+                    ${c.toFixed(decimales)}
+
+                </td>
+
+
+
+                <td class="${claseC}">
+
+                    ${fc.toFixed(decimales + 3)}
+
+                </td>
+
+
+
+                <td>
+
+                    ${error.toFixed(decimales + 3)}
+
+                </td>
+
+
+
+                <td>
+
+                    <span class="${claseA}">
+
+                        ${signoA}
+
+                    </span>
+
+                    &nbsp; × &nbsp;
+
+                    <span class="${claseC}">
+
+                        ${signoC}
+
+                    </span>
+
+                    <br>
+
+                    <small>
+
+                        ${relacion}
+
+                    </small>
+
+                </td>
+
+
+
+                <td class="decision">
+
+                    ${decision}
+
+                    <br>
+
+                    <span class="intervalo">
+
+                        ${intervalo}
+
+                    </span>
+
+                </td>
+
+
+            </tr>
+
+        `;
+
+
+
+        /* =================================
+           RAÍZ EXACTA
+        ================================= */
+
+        if (fc === 0) {
+
+            break;
+
+        }
+
+
+
+        /* =================================
+           ACTUALIZAR INTERVALO
+        ================================= */
+
+        if (fa * fc < 0) {
+
+            /*
+                La raíz está entre a y c.
+
+                Nuevo intervalo:
+                [a,c]
+
+                Por lo tanto:
+                b = c
+                f(b) = f(c)
+            */
+
+            b = c;
+
+            fb = fc;
+
+        }
+
+        else {
+
+            /*
+                La raíz está entre c y b.
+
+                Nuevo intervalo:
+                [c,b]
+
+                Por lo tanto:
+                a = c
+                f(a) = f(c)
+            */
+
+            a = c;
+
+            fa = fc;
+
+        }
+
+    }
+
+
+
+    /* =================================
+       CERRAR TABLA
+    ================================= */
+
+    tabla += `
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    `;
+
+
+
+    /* =================================
+       MOSTRAR RESULTADO
+    ================================= */
+
+    resultado.innerHTML = `
+
+        <div class="resultado-card">
+
+
+            <div class="titulo">
+
+                RAÍZ APROXIMADA
+
+            </div>
+
+
+            <div class="raiz">
+
+                x ≈ ${c.toFixed(decimales)}
+
+            </div>
+
+
+        </div>
+
+
+
+        <div class="estado">
+
+
+            <strong>
+                Cálculo terminado
+            </strong>
+
+
+            <br>
+
+
+            Se realizaron
+
+            <strong>
+                ${iteracionesRealizadas}
+            </strong>
+
+            iteraciones de
+
+            <strong>
+                ${numeroIteraciones}
+            </strong>
+
+            solicitadas.
+
+
+            <br>
+
+
+            La raíz aproximada es:
+
+            <strong>
+                x ≈ ${c.toFixed(decimales)}
+            </strong>
+
+
+
+            ${
+                iteracionPrecision !== null
+
+                ?
+
+                `
+
+                <br><br>
+
+                La precisión de
+
+                <strong>
+                    ${decimales} decimales
+                </strong>
+
+                se alcanzó por primera vez
+                en la iteración
+
+                <strong>
+                    ${iteracionPrecision}
+                </strong>.
+
+                `
+
+                :
+
+                `
+
+                <br><br>
+
+                No se alcanzó la precisión
+                de ${decimales} decimales
+                dentro de las iteraciones solicitadas.
+
+                `
+
+            }
+
+
+        </div>
+
+
+
+        <div class="info-grid">
+
+
+            <div class="info-item">
+
+                <span>
+                    Intervalo inicial
+                </span>
+
+                <strong>
+
+                    [${aInicial}, ${bInicial}]
+
+                </strong>
+
+            </div>
+
+
+
+            <div class="info-item">
+
+                <span>
+                    Iteraciones solicitadas
+                </span>
+
+                <strong>
+
+                    ${numeroIteraciones}
+
+                </strong>
+
+            </div>
+
+
+
+            <div class="info-item">
+
+                <span>
+                    Iteraciones realizadas
+                </span>
+
+                <strong>
+
+                    ${iteracionesRealizadas}
+
+                </strong>
+
+            </div>
+
+
+
+            <div class="info-item">
+
+                <span>
+                    Decimales
+                </span>
+
+                <strong>
+
+                    ${decimales}
+
+                </strong>
+
+            </div>
+
+
+        </div>
+
+
+
+        ${tabla}
+
+
+
+        <div class="leyenda">
+
+
+            <strong>
+                Interpretación de la tabla
+            </strong>
+
+
+            <br><br>
+
+
+            <strong>
+                a:
+            </strong>
+
+            límite izquierdo actual
+            del intervalo.
+
+
+            <br>
+
+
+            <strong>
+                f(a):
+            </strong>
+
+            valor de la función
+            evaluada en a.
+
+
+            <br>
+
+
+            <strong>
+                b:
+            </strong>
+
+            límite derecho actual
+            del intervalo.
+
+
+            <br>
+
+
+            <strong>
+                f(b):
+            </strong>
+
+            valor de la función
+            evaluada en b.
+
+
+            <br>
+
+
+            <strong>
+                c:
+            </strong>
+
+            punto medio:
+
+
+            <strong>
+                c = (a + b) / 2
+            </strong>
+
+
+            <br>
+
+
+            <strong>
+                f(c):
+            </strong>
+
+            valor de la función
+            evaluada en c.
+
+
+            <br>
+
+
+            <strong>
+                Error:
+            </strong>
+
+            representa el error aproximado
+            del intervalo:
+
+
+            <strong>
+                |b - a| / 2
+            </strong>
+
+
+            <br>
+
+
+            <strong>
+                Relación de signos:
+            </strong>
+
+            muestra los signos de
+
+            <strong>
+                f(a)
+            </strong>
+
+            y
+
+            <strong>
+                f(c)
+            </strong>.
+
+
+            <br><br>
+
+
+            Si tienen signos diferentes:
+
+
+            <strong>
+                f(a) × f(c) &lt; 0
+            </strong>
+
+
+            →
+
+            se conserva:
+
+
+            <strong>
+                [a,c]
+            </strong>
+
+
+            <br>
+
+
+            Si tienen el mismo signo:
+
+
+            <strong>
+                f(a) × f(c) &gt; 0
+            </strong>
+
+
+            →
+
+            se conserva:
+
+
+            <strong>
+                [c,b]
+            </strong>
+
+
+            <br><br>
+
+
+            <strong>
+                PRECISIÓN ALCANZADA
+            </strong>
+
+            indica la primera iteración
+            en la que el error corresponde
+            a la cantidad de decimales
+            seleccionada.
+
+
+            <br>
+
+
+            <strong>
+                ÚLTIMA ITERACIÓN
+            </strong>
+
+            indica la última iteración
+            solicitada por el usuario.
+
+
+        </div>
+
+    `;
+
+}
+
+
+
+/* =========================================
+   RAÍZ DIRECTA
+========================================= */
+
+function mostrarResultadoDirecto(
+    raiz,
+    aInicial,
+    bInicial,
+    numeroIteraciones,
+    decimales
+) {
+
+
+    const resultado =
+        document
+        .getElementById("resultado");
+
+
+
+    resultado.innerHTML = `
+
+        <div class="resultado-card">
+
+
+            <div class="titulo">
+
+                RAÍZ EN EL INTERVALO
+
+            </div>
+
+
+            <div class="raiz">
+
+                x = ${raiz.toFixed(decimales)}
+
+            </div>
+
+
+        </div>
+
+
+
+        <div class="estado">
+
+
+            <strong>
+                Se encontró la raíz directamente.
+            </strong>
+
+
+            <br>
+
+
+            Uno de los extremos del intervalo
+            ya tiene un valor de función igual a cero.
+
+
+        </div>
+
+
+
+        <div class="info-grid">
+
+
+            <div class="info-item">
+
+                <span>
+                    Intervalo inicial
+                </span>
+
+                <strong>
+
+                    [${aInicial}, ${bInicial}]
+
+                </strong>
+
+            </div>
+
+
+
+            <div class="info-item">
+
+                <span>
+                    Iteraciones solicitadas
+                </span>
+
+                <strong>
+
+                    ${numeroIteraciones}
+
+                </strong>
+
+            </div>
+
+
+
+            <div class="info-item">
+
+                <span>
+                    Iteraciones realizadas
+                </span>
+
+                <strong>
+                    0
+                </strong>
+
+            </div>
+
+
+
+            <div class="info-item">
+
+                <span>
+                    Decimales
+                </span>
+
+                <strong>
+
+                    ${decimales}
+
+                </strong>
+
+            </div>
+
+
+        </div>
+
+    `;
+
+}
+
+
+
+/* =========================================
+   BOTÓN LIMPIAR
+========================================= */
+
+function limpiar() {
+
+
+    document
+        .getElementById("funcion")
+        .value = "";
+
+
+    document
+        .getElementById("a")
+        .value = "";
+
+
+    document
+        .getElementById("b")
+        .value = "";
+
+
+    document
+        .getElementById("iteraciones")
+        .value = "";
+
+
+    document
+        .getElementById("decimales")
+        .value = "";
+
+
+    document
+        .getElementById("resultado")
+        .innerHTML = "";
+
+}
+
+
+</script>
+
+
+</body>
+
+</html>
